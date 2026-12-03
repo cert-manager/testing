@@ -3,7 +3,6 @@ presubmits:
     - name: pull-cert-manager-vault-issuer-verify
       decorate: true
       always_run: true
-      optional: true
       labels:
         preset-go-cache: "true"
         preset-local-cache: "true"
@@ -27,7 +26,6 @@ presubmits:
     - name: pull-cert-manager-vault-issuer-test
       decorate: true
       always_run: true
-      optional: true
       labels:
         preset-go-cache: "true"
         preset-local-cache: "true"
@@ -51,7 +49,6 @@ presubmits:
     - name: pull-cert-manager-vault-issuer-e2e
       decorate: true
       always_run: true
-      optional: true
       labels:
         preset-go-cache: "true"
         preset-local-cache: "true"

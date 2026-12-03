@@ -153,6 +153,12 @@ branch-protection:
           required_status_checks:
             contexts:
             - pull-cert-manager-go-pkcs12-verify
+        vault-issuer:
+          required_status_checks:
+            contexts:
+            - pull-cert-manager-vault-issuer-verify
+            - pull-cert-manager-vault-issuer-test
+            - pull-cert-manager-vault-issuer-e2e
 sinker:
   resync_period: 1h
   max_prowjob_age: 48h
