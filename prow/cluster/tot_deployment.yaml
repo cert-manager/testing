@@ -47,7 +47,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
       - name: tot
-        image: us-docker.pkg.dev/k8s-infra-prow/images/tot:v20261202-a5b98f870
+        image: us-docker.pkg.dev/k8s-infra-prow/images/tot:v20261204-c761606b4
         imagePullPolicy: Always
         args:
         - -storage=/store/tot.json
