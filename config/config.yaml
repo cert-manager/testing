@@ -103,6 +103,13 @@ branch-protection:
                 - pull-cert-manager-release-1.21-make-test
                 - pull-cert-manager-release-1.21-e2e-v1-36
                 - pull-cert-manager-release-1.21-e2e-v1-36-upgrade
+            release-1.22:
+              required_status_checks:
+                contexts:
+                - pull-cert-manager-release-1.22-make-verify
+                - pull-cert-manager-release-1.22-make-test
+                - pull-cert-manager-release-1.22-e2e-v1-37
+                - pull-cert-manager-release-1.22-e2e-v1-37-upgrade
             master:
               required_status_checks:
                 contexts:
