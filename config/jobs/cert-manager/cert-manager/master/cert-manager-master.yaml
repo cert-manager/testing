@@ -368,6 +368,50 @@ presubmits:
             - master
           always_run: false
           optional: true
+        - name: pull-cert-manager-master-e2e-v1-37-external-issuers
+          max_concurrency: 4
+          decorate: true
+          annotations:
+            description: Runs the E2E tests with the external issuers installed by the cert-manager Helm chart
+            testgrid-alert-email: cert-manager-dev-alerts@googlegroups.com
+            testgrid-create-job-group: "true"
+            testgrid-dashboards: cert-manager-presubmits-master
+          labels:
+            preset-dind-enabled: "true"
+            preset-enable-all-feature-gates: "true"
+            preset-ginkgo-skip-default: "true"
+            preset-go-cache: "true"
+            preset-local-cache: "true"
+            preset-retry-flakey-jobs: "true"
+          spec:
+            containers:
+                - image: europe-west1-docker.pkg.dev/cert-manager-tests-trusted/cert-manager-infra-images/make-dind:20260529-7f372af-trixie
+                  args:
+                    - runner
+                    - make
+                    - -j7
+                    - vendor-go
+                    - e2e-ci
+                    - K8S_VERSION=1.37
+                    - E2E_SETUP_OPTION_EXTERNAL_VAULT_ISSUER=true
+                  resources:
+                    requests:
+                        cpu: 7000m
+                        memory: 8Gi
+                  securityContext:
+                    privileged: true
+                    capabilities:
+                        add:
+                            - SYS_ADMIN
+            dnsPolicy: None
+            dnsConfig:
+                nameservers:
+                    - 8.8.8.8
+                    - 8.8.4.4
+          branches:
+            - master
+          always_run: false
+          optional: true
 periodics:
     - name: ci-cert-manager-master-make-test
       max_concurrency: 8
@@ -1098,3 +1142,48 @@ periodics:
           repo: cert-manager
           base_ref: master
       cron: 04 10-23/12 * * *
+    - name: ci-cert-manager-master-e2e-v1-37-external-issuers
+      max_concurrency: 4
+      decorate: true
+      annotations:
+        description: Runs the E2E tests with the external issuers installed by the cert-manager Helm chart
+        testgrid-alert-email: cert-manager-dev-alerts@googlegroups.com
+        testgrid-create-job-group: "true"
+        testgrid-dashboards: cert-manager-periodics-master
+      labels:
+        preset-dind-enabled: "true"
+        preset-enable-all-feature-gates: "true"
+        preset-ginkgo-skip-default: "true"
+        preset-go-cache: "true"
+        preset-local-cache: "true"
+        preset-retry-flakey-jobs: "true"
+      spec:
+        containers:
+            - image: europe-west1-docker.pkg.dev/cert-manager-tests-trusted/cert-manager-infra-images/make-dind:20260529-7f372af-trixie
+              args:
+                - runner
+                - make
+                - -j7
+                - vendor-go
+                - e2e-ci
+                - K8S_VERSION=1.37
+                - E2E_SETUP_OPTION_EXTERNAL_VAULT_ISSUER=true
+              resources:
+                requests:
+                    cpu: 7000m
+                    memory: 8Gi
+              securityContext:
+                privileged: true
+                capabilities:
+                    add:
+                        - SYS_ADMIN
+        dnsPolicy: None
+        dnsConfig:
+            nameservers:
+                - 8.8.8.8
+                - 8.8.4.4
+      extra_refs:
+        - org: cert-manager
+          repo: cert-manager
+          base_ref: master
+      cron: 08 11-23/24 * * *
