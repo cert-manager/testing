@@ -93,6 +93,8 @@ var knownBranches map[string]BranchSpec = map[string]BranchSpec{
 
 		e2eCPURequest:    "7000m",
 		e2eMemoryRequest: "8Gi",
+
+		testExternalIssuers: true,
 	},
 }
 
@@ -115,6 +117,11 @@ type BranchSpec struct {
 
 	// TODO: remove this field once we've migrated fully to the licenses makefile module
 	checkLicensesSeparately bool
+
+	// testExternalIssuers adds jobs which run the E2E tests with the external
+	// issuers installed. Set it for branches whose E2E setup has an option to
+	// install an external issuer in place of an in-tree issuer.
+	testExternalIssuers bool
 }
 
 // GenerateJobFile will create a complete test file based on the BranchSpec. This
@@ -137,6 +144,10 @@ func (m *BranchSpec) GenerateJobFile() *pkg.JobFile {
 
 	m.prowContext.OptionalPresubmit(pkg.E2ETestFeatureGatesDisabled(m.prowContext, m.primaryKubernetesVersion, m.e2eCPURequest, m.e2eMemoryRequest))
 	m.prowContext.OptionalPresubmit(pkg.E2ETestWithBestPracticeInstall(m.prowContext, m.primaryKubernetesVersion, m.e2eCPURequest, m.e2eMemoryRequest))
+
+	if m.testExternalIssuers {
+		m.prowContext.OptionalPresubmit(pkg.E2ETestExternalIssuers(m.prowContext, m.primaryKubernetesVersion, m.e2eCPURequest, m.e2eMemoryRequest))
+	}
 
 	allKubernetesVersions := append(m.otherKubernetesVersions, m.primaryKubernetesVersion)
 
@@ -170,6 +181,10 @@ func (m *BranchSpec) GenerateJobFile() *pkg.JobFile {
 	for _, container := range m.containerNames {
 		periodicity := 12
 		m.prowContext.Periodics(pkg.TrivyTest(m.prowContext, container, periodicity), periodicity)
+	}
+
+	if m.testExternalIssuers {
+		m.prowContext.Periodics(pkg.E2ETestExternalIssuers(m.prowContext, m.primaryKubernetesVersion, m.e2eCPURequest, m.e2eMemoryRequest), 24)
 	}
 
 	return m.prowContext.JobFile()
