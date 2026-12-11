@@ -74,6 +74,27 @@ var knownBranches map[string]BranchSpec = map[string]BranchSpec{
 		e2eCPURequest:    "7000m",
 		e2eMemoryRequest: "8Gi",
 	},
+	"release-1.22": {
+		prowContext: &pkg.ProwContext{
+			Branch: "release-1.22",
+
+			// Use latest image.
+			Image: pkg.CommonTestImage,
+
+			// NB: we don't use a presubmit dashboard outside of "master", currently
+			PresubmitDashboard: false,
+			PeriodicDashboard:  true,
+
+			Org:  "cert-manager",
+			Repo: "cert-manager",
+		},
+
+		primaryKubernetesVersion: "1.37",
+		otherKubernetesVersions:  []string{"1.34", "1.35", "1.36"},
+
+		e2eCPURequest:    "7000m",
+		e2eMemoryRequest: "8Gi",
+	},
 	"master": {
 		prowContext: &pkg.ProwContext{
 			Branch: "master",
