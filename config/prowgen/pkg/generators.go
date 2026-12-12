@@ -238,6 +238,21 @@ func E2ETestWithBestPracticeInstall(ctx *ProwContext, k8sVersion string, cpuRequ
 	return job
 }
 
+// E2ETestExternalIssuers generates a test which runs the end-to-end tests with
+// the external issuers which the cert-manager Helm chart can install in place
+// of the issuers that are built in to cert-manager.
+func E2ETestExternalIssuers(ctx *ProwContext, k8sVersion string, cpuRequest, memoryRequest string) *Job {
+	job := E2ETest(ctx, k8sVersion, cpuRequest, memoryRequest)
+
+	job.Name = job.Name + "-external-issuers"
+	job.Annotations["description"] = "Runs the E2E tests with the external issuers installed by the cert-manager Helm chart"
+
+	// Each variable turns on one external issuer in the cert-manager E2E setup.
+	job.Spec.Containers[0].Args = append(job.Spec.Containers[0].Args, "E2E_SETUP_OPTION_EXTERNAL_VAULT_ISSUER=true")
+
+	return job
+}
+
 // UpgradeTest generates a test which tests an upgrade from the latest released version
 // of cert-manager to the version specified by the test ref / branch. This test runs
 // inside a container and so requires additional privileges.
