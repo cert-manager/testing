@@ -412,6 +412,7 @@ presubmits:
             - master
           always_run: false
           optional: true
+          run_if_changed: (?i)^(deploy/charts/|make/e2e-setup\.mk$|test/e2e/|.*vault.*)
 periodics:
     - name: ci-cert-manager-master-make-test
       max_concurrency: 8
