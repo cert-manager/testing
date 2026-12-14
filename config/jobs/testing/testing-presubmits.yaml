@@ -8,7 +8,7 @@ presubmits:
     decorate: true
     spec:
       containers:
-      - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261210-6e8f2cf1a
+      - image: us-docker.pkg.dev/k8s-infra-prow/images/checkconfig:v20261214-b8e11f064
         command:
         - checkconfig
         args:
@@ -65,7 +65,7 @@ presubmits:
     decorate: true
     spec:
       containers:
-      - image: gcr.io/k8s-staging-test-infra/configurator:v20261024-ae3a7551e2
+      - image: gcr.io/k8s-staging-test-infra/configurator:v20261212-5973d7b805
         command:
         - configurator
         args:
