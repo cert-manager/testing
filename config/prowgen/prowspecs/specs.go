@@ -94,6 +94,8 @@ var knownBranches map[string]BranchSpec = map[string]BranchSpec{
 
 		e2eCPURequest:    "7000m",
 		e2eMemoryRequest: "8Gi",
+
+		testExternalIssuers: true,
 	},
 	"master": {
 		prowContext: &pkg.ProwContext{
@@ -167,7 +169,7 @@ func (m *BranchSpec) GenerateJobFile() *pkg.JobFile {
 	m.prowContext.OptionalPresubmit(pkg.E2ETestWithBestPracticeInstall(m.prowContext, m.primaryKubernetesVersion, m.e2eCPURequest, m.e2eMemoryRequest))
 
 	if m.testExternalIssuers {
-		m.prowContext.OptionalPresubmit(pkg.E2ETestExternalIssuers(m.prowContext, m.primaryKubernetesVersion, m.e2eCPURequest, m.e2eMemoryRequest))
+		m.prowContext.OptionalPresubmitIfChanged(pkg.E2ETestExternalIssuers(m.prowContext, m.primaryKubernetesVersion, m.e2eCPURequest, m.e2eMemoryRequest), "(?i)^(deploy/charts/|make/e2e-setup\\.mk$|test/e2e/|.*vault.*)")
 	}
 
 	allKubernetesVersions := append(m.otherKubernetesVersions, m.primaryKubernetesVersion)
