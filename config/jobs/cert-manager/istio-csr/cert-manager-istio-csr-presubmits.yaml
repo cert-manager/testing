@@ -157,7 +157,7 @@ presubmits:
             memory: 6Gi
         env:
           - name: ISTIO_VERSION
-            value: "1.30.8"
+            value: "1.30.9"
         securityContext:
           privileged: true
           capabilities:
@@ -189,7 +189,7 @@ presubmits:
             memory: 6Gi
         env:
           - name: ISTIO_VERSION
-            value: "1.31.4"
+            value: "1.31.5"
         securityContext:
           privileged: true
           capabilities:
@@ -223,7 +223,7 @@ presubmits:
             memory: 6Gi
         env:
           - name: ISTIO_VERSION
-            value: "1.32.0"
+            value: "1.32.1"
         securityContext:
           privileged: true
           capabilities:
