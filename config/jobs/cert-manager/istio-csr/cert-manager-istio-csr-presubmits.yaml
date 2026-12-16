@@ -203,8 +203,6 @@ presubmits:
   - name: pull-cert-manager-istio-csr-istio-v1-32
     decorate: true
     always_run: true
-    # TODO(erikgb): Make non-optional when proven working
-    optional: true
     labels:
       preset-go-cache: "true"
       preset-local-cache: "true"
