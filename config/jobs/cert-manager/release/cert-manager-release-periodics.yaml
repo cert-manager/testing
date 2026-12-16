@@ -1,0 +1,64 @@
+periodics:
+
+# Stages a cert-manager master build with the real release tooling every night,
+# then runs the publish step in mock mode against it. Release-day breakage in
+# cmrel, the Cloud Build configs, signing or the chart publish shows up here
+# first instead of on release day. See cert-manager/release#2.
+#
+# The pod runs as the release-stager service account (cert-manager/infrastructure#91).
+# It can only submit Cloud Build jobs and read the nightly bucket. The builds
+# run as cert-manager-release-gcb, which holds the KMS key and bucket access.
+- name: ci-cert-manager-master-release-stage
+  cron: 0 3 * * *
+  cluster: prow-trusted
+  decorate: true
+  decoration_config:
+    # cmrel makestage waits for a Cloud Build job with a 45 minute timeout,
+    # then cmrel publish waits for another.
+    timeout: 2h
+  max_concurrency: 1
+  annotations:
+    description: Stages a cert-manager master build with cmrel makestage and runs a mock cmrel publish against it
+    testgrid-dashboards: cert-manager-periodics-master
+    testgrid-alert-email: cert-manager-dev-alerts@googlegroups.com
+    testgrid-alert-stale-results-hours: "36"
+    testgrid-create-job-group: "true"
+    testgrid-num-columns-recent: "3"
+    testgrid-num-failures-to-alert: "1"
+  extra_refs:
+  - org: cert-manager
+    repo: release
+    base_ref: master
+  spec:
+    serviceAccountName: release-stager
+    containers:
+    - image: europe-west1-docker.pkg.dev/cert-manager-tests-trusted/cert-manager-infra-images/golang-dind:20260609-50dd797-1.26
+      args:
+      - runner
+      - bash
+      - -c
+      - |
+        set -eu -o pipefail
+        bucket=cert-manager-release-nightly
+
+        # Build cmrel from this checkout. cmrel publish pins the Cloud Build
+        # job to the commit the binary was built from, so the tree must be clean.
+        make build
+
+        # Stage one exact commit so we can find the staged release by name:
+        # the name is the git describe output, which ends in -g<commit prefix>.
+        commit="$(git ls-remote https://github.com/cert-manager/cert-manager.git refs/heads/master | cut -f1)"
+        ./bin/cmrel makestage --ref="${commit}" --bucket="${bucket}"
+
+        release_name="$(./bin/cmrel staged --bucket="${bucket}" 2>&1 | awk -v c="-g${commit:0:14}" 'index($1, c) {print $1}')"
+        if [[ -z "${release_name}" ]]; then
+          echo >&2 "no staged release found for ${commit} in gs://${bucket}"
+          exit 1
+        fi
+
+        # Mock mode validates the stage and stops before pushing anything.
+        ./bin/cmrel publish --bucket="${bucket}" --release-name="${release_name}"
+      resources:
+        requests:
+          cpu: 1000m
+          memory: 2Gi
