@@ -18,6 +18,7 @@ limitations under the License.
 package prowspecs
 
 import (
+	"strings"
 	"testing"
 
 	"prowgen/pkg"
@@ -25,7 +26,8 @@ import (
 
 // Every generated job must set a memory limit equal to its memory request, so
 // that a job which outgrows its request is killed in its own cgroup rather
-// than taking down the node.
+// than taking down the node. The e2e jobs are the exception and must have no
+// limit; see pkg.E2ETest.
 // See https://github.com/cert-manager/testing/issues/1240
 func Test_memoryLimitsMatchRequests(t *testing.T) {
 	for _, branch := range KnownBranches() {
@@ -47,6 +49,12 @@ func Test_memoryLimitsMatchRequests(t *testing.T) {
 
 		for _, job := range jobs {
 			for _, c := range job.Spec.Containers {
+				if isE2E(job.Name) {
+					if c.Resources.Limits != nil {
+						t.Errorf("%s: %s is an e2e job but sets a memory limit; remove it from isE2E", branch, job.Name)
+					}
+					continue
+				}
 				if c.Resources.Limits == nil {
 					t.Errorf("%s: %s has no memory limit; use memoryResources", branch, job.Name)
 					continue
@@ -57,4 +65,10 @@ func Test_memoryLimitsMatchRequests(t *testing.T) {
 			}
 		}
 	}
+}
+
+// isE2E reports whether the job is built by pkg.E2ETest. The upgrade job has
+// "-e2e-v" in its name too, but it is built by pkg.UpgradeTest and has a limit.
+func isE2E(jobName string) bool {
+	return strings.Contains(jobName, "-e2e-v") && !strings.HasSuffix(jobName, "-upgrade")
 }

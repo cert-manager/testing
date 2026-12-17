@@ -175,7 +175,18 @@ func E2ETest(ctx *ProwContext, k8sVersion string, cpuRequest, memoryRequest stri
 				"e2e-ci",
 				k8sVersionArg,
 			},
-			Resources: memoryResources(cpuRequest, memoryRequest),
+			// No memory limit: with a limit of 9Gi or 10Gi, every e2e job was
+			// OOM-killed while it built and loaded images. Those limits came
+			// from container_memory_rss, which leaves out memory that a limit
+			// counts. Set a limit once the jobs have been measured by
+			// container_memory_working_set_bytes. See
+			// https://github.com/cert-manager/testing/issues/1240
+			Resources: ContainerResources{
+				Requests: ContainerResourceRequest{
+					CPU:    cpuRequest,
+					Memory: memoryRequest,
+				},
+			},
 			SecurityContext: &SecurityContext{
 				Privileged: true,
 				Capabilities: &SecurityContextCapabilities{

@@ -77,8 +77,9 @@ type EnvVar struct {
 type ContainerResources struct {
 	Requests ContainerResourceRequest `yaml:"requests"`
 
-	// Limits must set the same memory as Requests for every generated job;
-	// use memoryResources. Test_memoryLimitsMatchRequests enforces this.
+	// Limits must set the same memory as Requests; use memoryResources.
+	// Test_memoryLimitsMatchRequests enforces this for every generated job
+	// except the e2e jobs, which have no limit.
 	Limits *ContainerResourceLimits `yaml:"limits,omitempty"`
 }
 

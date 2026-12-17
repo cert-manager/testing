@@ -108,8 +108,6 @@ presubmits:
                     requests:
                         cpu: 7000m
                         memory: 10Gi
-                    limits:
-                        memory: 10Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -152,8 +150,6 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 10Gi
-                    limits:
                         memory: 10Gi
                   securityContext:
                     privileged: true
@@ -198,8 +194,6 @@ presubmits:
                     requests:
                         cpu: 7000m
                         memory: 10Gi
-                    limits:
-                        memory: 10Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -242,8 +236,6 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 10Gi
-                    limits:
                         memory: 10Gi
                   securityContext:
                     privileged: true
@@ -329,8 +321,6 @@ presubmits:
                     requests:
                         cpu: 7000m
                         memory: 10Gi
-                    limits:
-                        memory: 10Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -375,8 +365,6 @@ presubmits:
                     requests:
                         cpu: 7000m
                         memory: 10Gi
-                    limits:
-                        memory: 10Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -420,8 +408,6 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 10Gi
-                    limits:
                         memory: 10Gi
                   securityContext:
                     privileged: true
@@ -504,8 +490,6 @@ periodics:
                 requests:
                     cpu: 7000m
                     memory: 10Gi
-                limits:
-                    memory: 10Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -549,8 +533,6 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 10Gi
-                limits:
                     memory: 10Gi
               securityContext:
                 privileged: true
@@ -596,8 +578,6 @@ periodics:
                 requests:
                     cpu: 7000m
                     memory: 10Gi
-                limits:
-                    memory: 10Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -641,8 +621,6 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 10Gi
-                limits:
                     memory: 10Gi
               securityContext:
                 privileged: true
@@ -689,8 +667,6 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 10Gi
-                limits:
                     memory: 10Gi
               securityContext:
                 privileged: true
@@ -786,8 +762,6 @@ periodics:
                 requests:
                     cpu: 7000m
                     memory: 10Gi
-                limits:
-                    memory: 10Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -831,8 +805,6 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 10Gi
-                limits:
                     memory: 10Gi
               securityContext:
                 privileged: true
@@ -878,8 +850,6 @@ periodics:
                 requests:
                     cpu: 7000m
                     memory: 10Gi
-                limits:
-                    memory: 10Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -924,8 +894,6 @@ periodics:
                 requests:
                     cpu: 7000m
                     memory: 10Gi
-                limits:
-                    memory: 10Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -969,8 +937,6 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 10Gi
-                limits:
                     memory: 10Gi
               securityContext:
                 privileged: true
@@ -1231,8 +1197,6 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 10Gi
-                limits:
                     memory: 10Gi
               securityContext:
                 privileged: true
