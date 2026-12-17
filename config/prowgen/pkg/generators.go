@@ -23,26 +23,6 @@ import (
 	"strings"
 )
 
-// memoryResources returns a CPU request plus a memory request and a memory
-// limit of the same size. With the limit, a job that outgrows its request is
-// OOM-killed in its own cgroup and Prow reports that against the job. Without
-// it the node runs out of memory, goes NotReady, and every job on it fails
-// with "Pod got deleted unexpectedly", which Prow does not retry.
-//
-// Size memory from the measured peak RSS of the job plus about 25% headroom;
-// see https://github.com/cert-manager/testing/issues/1240 for the numbers.
-func memoryResources(cpuRequest, memory string) ContainerResources {
-	return ContainerResources{
-		Requests: ContainerResourceRequest{
-			CPU:    cpuRequest,
-			Memory: memory,
-		},
-		Limits: &ContainerResourceLimits{
-			Memory: memory,
-		},
-	}
-}
-
 // MakeTest generates a test which runs unit and integration tests
 func MakeTest(ctx *ProwContext) *Job {
 	job := jobTemplate(
@@ -65,7 +45,12 @@ func MakeTest(ctx *ProwContext) *Job {
 				"vendor-go",
 				"test-ci",
 			},
-			Resources: memoryResources(cpuRequest, "7Gi"),
+			Resources: ContainerResources{
+				Requests: ContainerResourceRequest{
+					CPU:    cpuRequest,
+					Memory: "4Gi",
+				},
+			},
 		},
 	}
 
@@ -94,18 +79,12 @@ func MakeVerify(ctx *ProwContext) *Job {
 				"vendor-go",
 				"ci-presubmit",
 			},
-			// golangci-lint and the Go compiler size their parallelism to the
-			// node's CPUs, not the CPU request, so GOMAXPROCS caps the workers.
-			// GOMEMLIMIT is a soft target that makes each Go process collect
-			// garbage more aggressively as its heap nears 7 GiB; in a local
-			// run it brought the job's peak down to 7.0 GiB. For the
-			// measurements, see
-			// https://github.com/cert-manager/testing/issues/1240#issuecomment-7777874677
-			Env: []EnvVar{
-				{Name: "GOMAXPROCS", Value: "4"},
-				{Name: "GOMEMLIMIT", Value: "7GiB"},
+			Resources: ContainerResources{
+				Requests: ContainerResourceRequest{
+					CPU:    cpuRequest,
+					Memory: "6Gi",
+				},
 			},
-			Resources: memoryResources(cpuRequest, "10Gi"),
 		},
 	}
 
@@ -134,7 +113,12 @@ func LicenseTest(ctx *ProwContext) *Job {
 				"vendor-go",
 				"verify-licenses",
 			},
-			Resources: memoryResources("1", "4Gi"),
+			Resources: ContainerResources{
+				Requests: ContainerResourceRequest{
+					CPU:    "1",
+					Memory: "1Gi",
+				},
+			},
 		},
 	}
 
@@ -175,7 +159,12 @@ func E2ETest(ctx *ProwContext, k8sVersion string, cpuRequest, memoryRequest stri
 				"e2e-ci",
 				k8sVersionArg,
 			},
-			Resources: memoryResources(cpuRequest, memoryRequest),
+			Resources: ContainerResources{
+				Requests: ContainerResourceRequest{
+					CPU:    cpuRequest,
+					Memory: memoryRequest,
+				},
+			},
 			SecurityContext: &SecurityContext{
 				Privileged: true,
 				Capabilities: &SecurityContextCapabilities{
@@ -291,7 +280,12 @@ func UpgradeTest(ctx *ProwContext, k8sVersion string) *Job {
 				"vendor-go",
 				"test-upgrade",
 			},
-			Resources: memoryResources("3500m", "6Gi"),
+			Resources: ContainerResources{
+				Requests: ContainerResourceRequest{
+					CPU:    "3500m",
+					Memory: "6Gi",
+				},
+			},
 			SecurityContext: &SecurityContext{
 				Privileged: true,
 				Capabilities: &SecurityContextCapabilities{
@@ -347,7 +341,12 @@ func TrivyTest(ctx *ProwContext, containerName string, periodicity int) *Job {
 				"vendor-go",
 				fmt.Sprintf("trivy-scan-%s", containerName),
 			},
-			Resources: memoryResources(cpuRequest, "3Gi"),
+			Resources: ContainerResources{
+				Requests: ContainerResourceRequest{
+					CPU:    cpuRequest,
+					Memory: "2Gi",
+				},
+			},
 			SecurityContext: &SecurityContext{
 				Privileged: true,
 			},

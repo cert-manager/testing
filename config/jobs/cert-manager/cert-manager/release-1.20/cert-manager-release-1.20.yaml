@@ -21,17 +21,10 @@ presubmits:
                     - -j2
                     - vendor-go
                     - ci-presubmit
-                  env:
-                    - name: GOMAXPROCS
-                      value: "4"
-                    - name: GOMEMLIMIT
-                      value: 7GiB
                   resources:
                     requests:
                         cpu: 2000m
-                        memory: 10Gi
-                    limits:
-                        memory: 10Gi
+                        memory: 6Gi
             dnsPolicy: None
             dnsConfig:
                 nameservers:
@@ -61,9 +54,7 @@ presubmits:
                   resources:
                     requests:
                         cpu: 2000m
-                        memory: 7Gi
-                    limits:
-                        memory: 7Gi
+                        memory: 4Gi
             dnsPolicy: None
             dnsConfig:
                 nameservers:
@@ -98,9 +89,7 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 9Gi
-                    limits:
-                        memory: 9Gi
+                        memory: 8Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -140,9 +129,7 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 9Gi
-                    limits:
-                        memory: 9Gi
+                        memory: 8Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -182,9 +169,7 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 9Gi
-                    limits:
-                        memory: 9Gi
+                        memory: 8Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -224,9 +209,7 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 9Gi
-                    limits:
-                        memory: 9Gi
+                        memory: 8Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -262,8 +245,6 @@ presubmits:
                   resources:
                     requests:
                         cpu: 3500m
-                        memory: 6Gi
-                    limits:
                         memory: 6Gi
                   securityContext:
                     privileged: true
@@ -304,9 +285,7 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 9Gi
-                    limits:
-                        memory: 9Gi
+                        memory: 8Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -347,9 +326,7 @@ presubmits:
                   resources:
                     requests:
                         cpu: 7000m
-                        memory: 9Gi
-                    limits:
-                        memory: 9Gi
+                        memory: 8Gi
                   securityContext:
                     privileged: true
                     capabilities:
@@ -388,9 +365,7 @@ periodics:
               resources:
                 requests:
                     cpu: 2000m
-                    memory: 7Gi
-                limits:
-                    memory: 7Gi
+                    memory: 4Gi
         dnsPolicy: None
         dnsConfig:
             nameservers:
@@ -429,9 +404,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -475,9 +448,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -521,9 +492,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -567,9 +536,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -615,9 +582,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -665,8 +630,6 @@ periodics:
                 requests:
                     cpu: 3500m
                     memory: 6Gi
-                limits:
-                    memory: 6Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -711,9 +674,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -757,9 +718,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -803,9 +762,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -849,9 +806,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -895,9 +850,7 @@ periodics:
               resources:
                 requests:
                     cpu: 7000m
-                    memory: 9Gi
-                limits:
-                    memory: 9Gi
+                    memory: 8Gi
               securityContext:
                 privileged: true
                 capabilities:
@@ -941,9 +894,7 @@ periodics:
               resources:
                 requests:
                     cpu: 1000m
-                    memory: 3Gi
-                limits:
-                    memory: 3Gi
+                    memory: 2Gi
               securityContext:
                 privileged: true
         dnsPolicy: None
@@ -984,9 +935,7 @@ periodics:
               resources:
                 requests:
                     cpu: 1000m
-                    memory: 3Gi
-                limits:
-                    memory: 3Gi
+                    memory: 2Gi
               securityContext:
                 privileged: true
         dnsPolicy: None
@@ -1027,9 +976,7 @@ periodics:
               resources:
                 requests:
                     cpu: 1000m
-                    memory: 3Gi
-                limits:
-                    memory: 3Gi
+                    memory: 2Gi
               securityContext:
                 privileged: true
         dnsPolicy: None
@@ -1070,9 +1017,7 @@ periodics:
               resources:
                 requests:
                     cpu: 1000m
-                    memory: 3Gi
-                limits:
-                    memory: 3Gi
+                    memory: 2Gi
               securityContext:
                 privileged: true
         dnsPolicy: None
@@ -1113,9 +1058,7 @@ periodics:
               resources:
                 requests:
                     cpu: 1000m
-                    memory: 3Gi
-                limits:
-                    memory: 3Gi
+                    memory: 2Gi
               securityContext:
                 privileged: true
         dnsPolicy: None

@@ -17,9 +17,7 @@ presubmits:
             resources:
               requests:
                 cpu: 1
-                memory: 4Gi
-              limits:
-                memory: 4Gi
+                memory: 1Gi
         dnsPolicy: None
         dnsConfig:
           nameservers:
@@ -42,9 +40,7 @@ presubmits:
             resources:
               requests:
                 cpu: 1
-                memory: 4Gi
-              limits:
-                memory: 4Gi
+                memory: 1Gi
         dnsPolicy: None
         dnsConfig:
           nameservers:
