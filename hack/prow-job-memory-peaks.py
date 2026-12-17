@@ -14,17 +14,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Print peak memory (RSS) per Prow job as a Markdown table.
+"""Print peak memory per Prow job as a Markdown table.
 
 Method from https://github.com/cert-manager/testing/issues/1240:
   1. Map pod names to job names from prowjob.json in the public artifacts
      bucket. A Prow pod has the same name as its ProwJob.
-  2. Ask Cloud Monitoring for the peak container_memory_rss of every test pod.
+  2. Ask Cloud Monitoring for the peak container_memory_working_set_bytes of
+     every test pod.
+
+Use the working set to size a memory limit. It counts page cache in active
+use, which container_memory_rss leaves out. A memory limit counts page cache
+and kernel memory too, and limits sized from RSS killed every e2e job while
+it wrote image archives. Both metrics are samples, so they miss short peaks;
+leave headroom.
 
 Needs `gcloud auth login` with read access to Cloud Monitoring in the
 untrusted project. Step 1 needs no credentials; --map-only stops after it.
 
   hack/prow-job-memory-peaks.py --days 30 > peaks.md
+  hack/prow-job-memory-peaks.py --days 30 --metric container_memory_rss
 """
 import argparse
 import concurrent.futures
@@ -42,7 +50,8 @@ BUCKET = "cert-manager-prow-artifacts"
 GCS = f"https://storage.googleapis.com/storage/v1/b/{BUCKET}/o"
 RAW = f"https://storage.googleapis.com/{BUCKET}/"
 PROM = "https://monitoring.googleapis.com/v1/projects/{}/location/global/prometheus/api/v1/query"
-QUERY = 'max by (pod) (max_over_time(container_memory_rss{namespace="test-pods",container="test"}[1d]))'
+QUERY = 'max by (pod) (max_over_time(%s{namespace="test-pods",container="test"}[1d]))'
+METRICS = ["container_memory_working_set_bytes", "container_memory_rss", "container_memory_usage_bytes"]
 CACHE = os.path.expanduser("~/.cache/prow-job-memory-peaks.json")
 DAY = 86400
 GIB = 2**30
@@ -135,12 +144,12 @@ def pod_map(since):
     return {v[0]: (v[1], v[2]) for p, v in cache.items() if p in paths}
 
 
-def peak_rss(project, end, days):
+def peak_memory(project, metric, end, days):
     gcloud = shutil.which("gcloud") or os.path.expanduser("~/google-cloud-sdk/bin/gcloud")
     token = subprocess.check_output([gcloud, "auth", "print-access-token"], text=True).strip()
     peaks = {}
     for i in range(days):  # one query per day: a single 30d range can time out
-        d = json.loads(get(PROM.format(project), {"query": QUERY, "time": end - i * DAY}, token))
+        d = json.loads(get(PROM.format(project), {"query": QUERY % metric, "time": end - i * DAY}, token))
         for s in d["data"]["result"]:
             pod = s["metric"]["pod"]
             peaks[pod] = max(peaks.get(pod, 0), float(s["value"][1]))
@@ -151,6 +160,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--project", default="cert-manager-tests-untrusted")
+    ap.add_argument("--metric", default=METRICS[0], choices=METRICS)
     ap.add_argument("--map-only", action="store_true", help="only build the pod to job map")
     args = ap.parse_args()
 
@@ -161,20 +171,21 @@ def main():
     if args.map_only:
         return
 
-    peaks = peak_rss(args.project, end, args.days)
+    peaks = peak_memory(args.project, args.metric, end, args.days)
     jobs, unmatched = {}, 0
-    for pod, rss in peaks.items():
+    for pod, peak in peaks.items():
         if pod in pods:
-            jobs.setdefault(pods[pod], []).append(rss)
+            jobs.setdefault(pods[pod], []).append(peak)
         else:
             unmatched += 1
     print(f"{len(peaks)} pods measured, {unmatched} not matched to a job", file=sys.stderr)
 
-    print("| Job | Runs | Max RSS | p95 RSS | Request |\n|---|--:|--:|--:|--:|")
-    for (job, request), rss in sorted(jobs.items(), key=lambda kv: -max(kv[1])):
-        rss.sort()
-        p95 = rss[min(len(rss) - 1, int(len(rss) * 0.95))]
-        print(f"| `{job}` | {len(rss)} | {rss[-1] / GIB:.1f} | {p95 / GIB:.1f} | {request} |")
+    print(f"Peak `{args.metric}` in GiB over {args.days} days.\n")
+    print("| Job | Runs | Max | p95 | Request |\n|---|--:|--:|--:|--:|")
+    for (job, request), run_peaks in sorted(jobs.items(), key=lambda kv: -max(kv[1])):
+        run_peaks.sort()
+        p95 = run_peaks[min(len(run_peaks) - 1, int(len(run_peaks) * 0.95))]
+        print(f"| `{job}` | {len(run_peaks)} | {run_peaks[-1] / GIB:.1f} | {p95 / GIB:.1f} | {request} |")
 
 
 if __name__ == "__main__":
