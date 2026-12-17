@@ -21,6 +21,6 @@ helm upgrade \
     --reset-values \
     --namespace cert-manager \
     --create-namespace \
-    --version v1.20.3 \
+    --version v1.21.4 \
     --set crds.enabled=true \
     --set config.enableGatewayAPI="true"
