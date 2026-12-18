@@ -21,3 +21,11 @@ metadata:
     iam.gke.io/gcp-service-account: image-builder@cert-manager-tests-trusted.iam.gserviceaccount.com
   name: image-builder
   namespace: test-pods
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    iam.gke.io/gcp-service-account: release-stager@cert-manager-release.iam.gserviceaccount.com
+  name: release-stager
+  namespace: test-pods
